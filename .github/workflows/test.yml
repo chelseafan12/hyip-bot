@@ -1,0 +1,14 @@
+name: test
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar mensaje de prueba
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            -d chat_id="@enlistamientos" \
+            --data-urlencode text="Esto es una prueba de GitHub para Telegram"
