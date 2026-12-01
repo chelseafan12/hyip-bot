@@ -257,29 +257,34 @@ def send_to_telegram(message):
 def main():
     seen = load_seen()
     first = len(seen) == 0
+    CHECKS = 5
 
-    html = fetch_html(BASE_URL)
-    if not html:
-        log.error("No se pudo descargar la página.")
-        raise SystemExit(1)
+    for i in range(CHECKS):
+        html = fetch_html(BASE_URL)
+        if html:
+            projects = parse_projects(html)
+            log.info(f"Revisión {i+1}/{CHECKS}: {len(projects)} proyectos")
 
-    projects = parse_projects(html)
-    log.info(f"Proyectos detectados: {len(projects)}")
+            if first:
+                if projects:
+                    for p in projects:
+                        seen.add(p["id"])
+                    save_seen(seen)
+                    first = False
+                    log.info("Primera ejecución: proyectos registrados.")
+            else:
+                for p in projects:
+                    if p["id"] not in seen:
+                        log.info(f"Nuevo: {p['name']} | {p['real_url']}")
+                        if send_to_telegram(build_message(p)):
+                            seen.add(p["id"])
+                            save_seen(seen)
+                        time.sleep(2)
+        else:
+            log.error("No se pudo descargar la página.")
 
-    if first:
-        for p in projects:
-            seen.add(p["id"])
-        save_seen(seen)
-        log.info("Primera ejecución: proyectos registrados.")
-        return
-
-    for p in projects:
-        if p["id"] not in seen:
-            log.info(f"Nuevo: {p['name']} | {p['real_url']} | {p['status']}")
-            if send_to_telegram(build_message(p)):
-                seen.add(p["id"])
-                save_seen(seen)
-            time.sleep(2)
+        if i < CHECKS - 1:
+            time.sleep(60)
 
 if __name__ == "__main__":
     main()
