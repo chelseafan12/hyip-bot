@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 from bs4 import BeautifulSoup
 
-BOT_TOKEN   = os.environ["8810132810:AAH5Z0myk7u15KqA9kYIkDBR17PqofPOISc"]
+BOT_TOKEN   = os.environ["BOT_TOKEN"]
 CHANNEL_ID  = "@enlistamientos"
 DATA_FILE   = "seen_projects.json"
 BASE_URL    = "https://h-metrics.com/hyips/?sort=date&page=1"
